@@ -56,8 +56,11 @@ const schema = {
 const stamp = new Date(checkedAt);
 const format = options => new Intl.DateTimeFormat('ru-RU',{timeZone:'Europe/Moscow',...options}).format(stamp);
 const html = await readFile('src/index.html','utf8');
+const verification = process.env.SITE_VERIFICATION || '';
+if (verification && !/^[0-9a-f]{16}$/i.test(verification)) throw Error('Invalid verification value');
 const parts = {
   base, checked:checkedAt, symbols, count:rows.length,
+  verification: verification ? '\n  <meta name="yandex-verification" content="' + verification + '" />' : '',
   time:format({day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+' МСК',
   fullDate:format({dateStyle:'long',timeStyle:'short'})+' МСК',
   countries: codes.map(cc => `<option value="${cc}">${esc(label(cc))} (${groups[cc].length})</option>`).join(''),

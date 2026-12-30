@@ -39,10 +39,14 @@ jobs:
           if [ "$GITHUB_EVENT_NAME" != "schedule" ] || ! git diff --quiet -- data/servers.json; then
             echo 'publish=true' >> "$GITHUB_OUTPUT"
           fi
+      - name: Install build dependencies
+        if: steps.changes.outputs.publish == 'true'
+        run: npm ci --ignore-scripts --no-fund --no-audit
       - name: Build and verify static files
         if: steps.changes.outputs.publish == 'true'
+        env:
+          SITE_VERIFICATION: ${{ secrets.SITE_VERIFICATION }}
         run: |
-          npm ci --ignore-scripts --no-fund --no-audit
           npm run build
           npm test
       - name: Prepare site verification

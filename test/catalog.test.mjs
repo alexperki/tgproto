@@ -6,6 +6,14 @@ import { countryLookup, parseFeed, publicIP, validSecret, collect, validate, lin
 
 const server = {host:'8.8.8.8',port:443,secret:'0102030405060708090a0b0c0d0e0f10'};
 
+test('Site verification is included once inside the head when configured',()=>{
+  const html = file('dist/index.html','utf8');
+  const head = html.match(/<head>([\s\S]*?)<\/head>/)[1];
+  const value = process.env.SITE_VERIFICATION;
+  assert.equal(html.split('name="yandex-verification"').length-1, value ? 1 : 0);
+  if (value) assert.ok(head.includes('<meta name="yandex-verification" content="'+value+'" />'));
+});
+
 test('One Yandex Metrika tag with the expected options and a no-script fallback',()=>{
   const html = file('dist/index.html','utf8');
   const parts = [...html.matchAll(/<script type="text\/javascript">([\s\S]*?)<\/script>/g)];
