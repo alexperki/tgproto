@@ -1,9 +1,32 @@
 import { test } from 'node:test';
+import {runInNewContext} from 'node:vm';
 import assert from 'node:assert/strict';
 import { readFileSync as file } from 'node:fs';
 import { countryLookup, parseFeed, publicIP, validSecret, collect, validate, link } from '../scripts/feeds.mjs';
 
 const server = {host:'8.8.8.8',port:443,secret:'0102030405060708090a0b0c0d0e0f10'};
+
+test('One Yandex Metrika tag with the expected options and a no-script fallback',()=>{
+  const html = file('dist/index.html','utf8');
+  const parts = [...html.matchAll(/<script type="text\/javascript">([\s\S]*?)<\/script>/g)];
+  assert.equal(parts.length,1);
+  const tags = [];
+  const first = {parentNode:{insertBefore:tag=>tags.push(tag)}};
+  const document = {scripts:tags, createElement:()=>({}),getElementsByTagName:()=>[first],referrer:'https://example.org/'};
+  const context = {document,location:{href:'https://mt.tgproto.online/'}};
+  context.window = context;
+  runInNewContext(parts[0][1],context,{timeout:1000});
+  assert.equal(tags.length,1);
+  assert.equal(tags[0].src,'https://mc.yandex.ru/metrika/tag.js?id=116445829');
+  assert.ok(tags[0].async);
+  assert.equal(context.ym.a.length,1);
+  const [id,kind,config]=context.ym.a[0];
+  assert.equal(id,116445829);
+  assert.equal(kind,'init');
+  assert.deepEqual({...config},{ssr:true,clickmap:true,ecommerce:'dataLayer',referrer:document.referrer,
+    url:context.location.href,accurateTrackBounce:true,trackLinks:true});
+  assert.match(html,/<noscript>[^]*?src="https:\/\/mc\.yandex\.ru\/watch\/116445829"[^]*?<\/noscript>/);
+});
 
 test('Only public IPv4 endpoints and well-formed Telegram links are accepted',()=>{
   for (const address of ['127.0.0.1','10.1.1.1','172.16.0.2','169.254.169.254','100.64.0.1','0.0.0.0','192.0.2.1','198.18.2.3','224.1.1.1','::1','localhost','0xffffffff','123.2.2.2/','1.2.3.4?x=1']) {
