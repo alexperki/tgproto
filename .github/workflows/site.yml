@@ -1,0 +1,80 @@
+name: TGProto Pages
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '11,41 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: tgproto-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: write
+    outputs:
+      publish: ${{ steps.changes.outputs.publish }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Refresh verified MTProto list
+        run: node scripts/update.mjs
+      - name: Detect list changes
+        id: changes
+        run: |
+          if [ "$GITHUB_EVENT_NAME" != "schedule" ] || ! git diff --quiet -- data/servers.json; then
+            echo 'publish=true' >> "$GITHUB_OUTPUT"
+          fi
+      - name: Build and verify static files
+        if: steps.changes.outputs.publish == 'true'
+        run: |
+          npm ci --ignore-scripts --no-fund --no-audit
+          npm run build
+          npm test
+      - name: Archive the site for Pages
+        if: steps.changes.outputs.publish == 'true'
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: ./dist
+      - name: Save last known good data
+        if: steps.changes.outputs.publish == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! git diff --quiet -- data/servers.json; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -- data/servers.json
+            git commit -m "Update verified Telegram proxies"
+            gh auth setup-git
+            git push origin HEAD:main
+          fi
+
+  deploy:
+    needs: build
+    if: needs.build.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

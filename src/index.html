@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Бесплатные прокси для Telegram (ТГ) — список MTProto | TGProto</title>
+  <meta name="description" content="Бесплатные прокси для Телеграм с проверкой MTProto. Выберите сервер по стране и пингу, скопируйте ссылку или подключитесь в один клик на Android, iPhone и ПК.">
+  <meta name="keywords" content="бесплатные прокси для тг, бесплатные прокси для телеграмм, список MTProto прокси">
+  <meta name="robots" content="index,follow">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#0d1117">
+  <link rel="canonical" href="{{base}}">
+  <link rel="icon" type="image/svg+xml" href="./assets/mark.svg">
+  <link rel="apple-touch-icon" href="./assets/touch.png">
+  <meta property="og:url" content="{{base}}">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:site_name" content="TGProto">
+  <meta property="og:title" content="Бесплатные прокси для Telegram — TGProto">
+  <meta property="og:description" content="Список MTProto-прокси с автоматическим обновлением. Выберите страну и откройте ссылку в Telegram.">
+  <meta property="og:image" content="{{base}}assets/touch.png">
+  <meta name="twitter:card" content="summary">
+  <link rel="preload" href="./assets/onest-cyr.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./assets/onest-lat.woff2" as="font" type="font/woff2" crossorigin>
+  <script>try{if(localStorage.getItem('tgproto-theme')==='light')document.documentElement.dataset.theme='light'}catch{}document.documentElement.classList.add('js')</script>
+  <link rel="stylesheet" href="./assets/site.css">
+  <script defer src="./assets/site.js"></script>
+  <script type="application/ld+json">{{schema}}</script>
+</head>
+<body id="top">
+  {{symbols}}
+  <a class="skip" href="#proxies">Перейти к списку прокси</a>
+  <header class="topbar">
+    <div class="wrap bar">
+      <a class="logo" href="#top" aria-label="TGProto — главная"><img src="./assets/mark.svg" width="34" height="34" alt="">TGProto</a>
+      <nav id="nav" aria-label="Основное меню">
+        <a href="#top" aria-current="location">Главная</a>
+        <a href="#guide">Как подключить</a>
+        <a href="#faq">Частые вопросы</a>
+        <a href="#about">О проекте</a>
+      </nav>
+      <div class="tools">
+        <a class="gh btn" href="https://github.com/alexperki/tgproto" target="_blank" rel="noopener noreferrer" aria-label="Проект на GitHub">{{i:github}}<span>GitHub</span>{{i:arrow}}</a>
+        <button class="tool theme" aria-label="Включить светлую тему" title="Включить светлую тему">{{i:sun}}{{i:moon}}</button>
+        <button class="tool menu" aria-label="Меню" aria-controls="nav" aria-expanded="false">{{i:menu}}{{i:close}}</button>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="hero" aria-labelledby="heading">
+      <h1 id="heading">Бесплатные прокси для <span>Telegram</span></h1>
+      <p>Выберите MTProto-прокси и подключитесь в один клик с телефона или компьютера.</p>
+      <div class="hero-actions">
+        <a class="btn primary" href="#proxies">{{i:list}}Список прокси</a>
+        <a class="btn channel" href="https://t.me/MTProto22" target="_blank" rel="noopener noreferrer">{{i:telegram}}Наш ТГ-канал</a>
+        <a class="btn vpn" href="https://t.me/heartvpn_robot" target="_blank" rel="noopener noreferrer">{{i:shield}}Попробовать ВПН</a>
+      </div>
+    </section>
+    <section id="proxies" aria-labelledby="list-title">
+      <div class="list-tools">
+        <div class="list-title">
+          <h2 id="list-title">Список прокси</h2>
+          <span class="count" id="count" aria-live="polite">{{count}}</span>
+        </div>
+        <div class="updated">
+          <span class="status"></span>
+          <span><span class="verb">Обновлено </span><time id="stamp" datetime="{{checked}}" title="{{fullDate}}">{{time}}</time></span>
+          <button class="tool refresh" title="Обновить список" aria-label="Обновить список">{{i:refresh}}</button>
+        </div>
+        <div class="filters">
+          <label class="picker btn">{{i:globe}}<span id="selected-country">Все страны</span>{{i:down}}
+            <select id="country" aria-label="Фильтр по стране">
+              <option value="">Все страны</option>{{countries}}
+            </select>
+          </label>
+          <button class="btn favorites" aria-pressed="false">{{i:star}}Избранное</button>
+        </div>
+      </div>
+      <p id="stale" hidden>Данные давно не обновлялись. Перед подключением проверьте доступность прокси в Telegram.</p>
+      <div class="frame">
+        <table aria-labelledby="list-title">
+          <thead>
+            <tr>
+              <th scope="col" class="place"><button data-sort="country">Страна{{i:sort}}{{i:up}}</button></th>
+              <th scope="col" class="address">IP-адрес</th>
+              <th scope="col" class="port"><button data-sort="port">Порт{{i:sort}}{{i:up}}</button></th>
+              <th scope="col" class="ping"><button data-sort="ms" title="Задержка при проверке MTProto">Пинг{{i:sort}}{{i:up}}</button></th>
+              <th scope="col" class="actions">Действия</th>
+            </tr>
+          </thead>
+          <tbody id="servers">{{rows}}</tbody>
+        </table>
+        <div class="empty" hidden>
+          {{i:star}}<h3></h3><p></p><button class="btn">Показать все прокси</button>
+        </div>
+        <button class="more" id="more">Показать ещё<span>10</span>{{i:down}}</button>
+      </div>
+      <div class="under">
+        <span>{{i:info}}Пинг измерен при проверке сервера. У вас он может отличаться.</span>
+        <a href="./proxies.txt" download="tgproto.txt">{{i:download}}Скачать список</a>
+      </div>
+    </section>
+    <section class="section" id="guide" aria-labelledby="guide-title">
+      <h2 id="guide-title">Как подключить прокси в Telegram</h2>
+      <p>Нажмите «Подключить» в <a href="#proxies">списке прокси</a>. Откройте ссылку в приложении Telegram и подтвердите подключение. Адрес, порт и секрет уже указаны в ссылке.</p>
+      <p>Если браузер не открыл приложение, скопируйте ссылку кнопкой рядом с сервером. Отправьте её себе в «Избранное» в Telegram и нажмите на неё в чате.</p>
+      <h3>Где проверить соединение или отключить прокси</h3>
+      <dl class="devices">
+        <div><dt>Android</dt><dd>Настройки → Данные и память → Настройки прокси</dd></div>
+        <div><dt>iPhone и iPad</dt><dd>Настройки → Данные и память → Прокси</dd></div>
+        <div><dt>ПК и ноутбук</dt><dd>Telegram Desktop → Настройки → Продвинутые настройки → Тип соединения</dd></div>
+      </dl>
+    </section>
+    <section class="section" id="faq" aria-labelledby="faq-title">
+      <h2 id="faq-title">Частые вопросы</h2>
+      <div class="faq-list">{{faq}}</div>
+    </section>
+    <section class="section" id="about" aria-labelledby="about-title">
+      <h2 id="about-title">О проекте TGProto</h2>
+      <p>Это независимый каталог бесплатных MTProto-прокси для Telegram. Мы сопоставляем адреса из трёх открытых списков с <a href="https://github.com/iwizard7/MTProxy_list">результатами проверки MTProto</a>. В таблицу попадают публичные IPv4-адреса, через которые удалось получить ответ от Telegram.</p>
+      <p>Список обновляется автоматически. Над таблицей указано время последней успешной проверки у источника. Страна определяется по IP приблизительно. Избранное хранится в вашем браузере.</p>
+      <p>Загляните в <a href="https://t.me/MTProto22">наш ТГ-канал</a> или посмотрите <a href="https://github.com/alexperki/tgproto">исходный код и источники списка на GitHub</a>.</p>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap bottom">
+      <a class="logo" href="#top"><img src="./assets/mark.svg" width="24" height="24" alt="">TGProto</a>
+      <a href="https://t.me/MTProto22">ТГ-канал</a>
+      <a href="https://t.me/heartvpn_robot">Попробовать ВПН</a>
+      <a href="https://db-ip.com/">IP Geolocation by DB-IP</a>
+      <a class="top-link" href="#top">Наверх{{i:up}}</a>
+    </div>
+  </footer>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <dialog id="manual">
+    <form method="dialog">
+      <h2>Ссылка на прокси</h2>
+      <label>Скопируйте ссылку вручную<input type="text" readonly></label>
+      <button class="btn">Закрыть</button>
+    </form>
+  </dialog>
+</body>
+</html>

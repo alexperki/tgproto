@@ -1,0 +1,17 @@
+{
+  "name": "tgproto",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Список MTProto-прокси для Telegram на GitHub Pages",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "update": "node scripts/update.mjs",
+    "build": "node scripts/build.mjs",
+    "test": "node --test",
+    "start": "node scripts/serve.mjs"
+  },
+  "devDependencies": {
+    "flag-icons": "7.10.0"
+  }
+}
