@@ -22,6 +22,7 @@ jobs:
       contents: write
     outputs:
       publish: ${{ steps.changes.outputs.publish }}
+      bundle: ${{ steps.pages.outputs.artifact_id }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -44,7 +45,16 @@ jobs:
           npm ci --ignore-scripts --no-fund --no-audit
           npm run build
           npm test
+      - name: Prepare site verification
+        if: steps.changes.outputs.publish == 'true'
+        env:
+          PROOF: ${{ secrets.PAGE_PROOF }}
+        run: |
+          if [[ "$PROOF" =~ ^[a-zA-Z0-9-]{8,128}$ ]]; then
+            printf '%s' "$PROOF" > "dist/$PROOF.txt"
+          fi
       - name: Archive the site for Pages
+        id: pages
         if: steps.changes.outputs.publish == 'true'
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
@@ -78,3 +88,41 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+      - name: Notify Yandex of the published catalog
+        env:
+          PROOF: ${{ secrets.PAGE_PROOF }}
+        run: |
+          [[ "$PROOF" =~ ^[a-zA-Z0-9-]{8,128}$ ]] || exit 0
+          for delay in 0 10 20; do
+            sleep "$delay"
+            proof=$(curl -fs --max-time 10 "https://mt.tgproto.online/$PROOF.txt" || true)
+            if [ "$proof" = "$PROOF" ]; then
+              result=$(curl -s -o /dev/null --max-time 15 -w '%{http_code}' --get \
+                --data-urlencode 'url=https://mt.tgproto.online/' --data-urlencode "key=$PROOF" \
+                https://yandex.com/indexnow || true)
+              echo "IndexNow HTTP $result" | tee -a "$GITHUB_STEP_SUMMARY"
+              case "$result" in
+                200|202) exit 0 ;;
+                *) echo "::warning::Yandex IndexNow response $result"; exit 0 ;;
+              esac
+            fi
+          done
+          echo '::warning::IndexNow verification file is not available on Pages yet'
+
+  cleanup:
+    needs: [build, deploy]
+    if: always() && needs.build.outputs.bundle != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      actions: write
+    steps:
+      - name: Discard the temporary Pages archive for this run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUNDLE: ${{ needs.build.outputs.bundle }}
+        run: |
+          [[ "$BUNDLE" =~ ^[0-9]+$ ]]
+          path="repos/$GITHUB_REPOSITORY/actions/artifacts/$BUNDLE"
+          [[ "$(gh api "$path" --jq '.workflow_run.id')" == "$GITHUB_RUN_ID" ]]
+          gh api --method DELETE "$path"

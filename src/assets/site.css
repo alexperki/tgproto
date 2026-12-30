@@ -164,6 +164,8 @@ td.port {color:var(--muted)}
 td.ping {white-space:nowrap; font-size:14px}
 .bars {margin-right:9px; display:inline-flex; height:14px; align-items:flex-end; gap:2px; vertical-align:-1px; color:var(--green)}
 .bars i {display:block; width:3px; border-radius:1px; background:currentColor}
+.bars.medium,.bars.slow {color:var(--amber)}
+.bars.fair i:last-child,.bars.medium i:nth-child(n+3),.bars.slow i:nth-child(n+2) {background:var(--outline)}
 .bars i:nth-child(1){height:29%}.bars i:nth-child(2){height:52%}.bars i:nth-child(3){height:76%}.bars i:nth-child(4){height:100%}
 .actions>div {display:flex; align-items:center; justify-content:flex-end; gap:7px; margin-right:-6px}
 .actions .tool {height:34px; width:32px; border-radius:6px}

@@ -25,7 +25,7 @@ function tableRow(row, index) {
     <th scope="row" class="place"><img src="./assets/flags/${code.toLowerCase()}.svg" width="28" height="21" alt=""${index >= 10 ? ' loading="lazy"' : ''}><span>${name}</span></th>
     <td class="address">${host}</td>
     <td class="port">${port}</td>
-    <td class="ping"><span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>${ms} мс</td>
+    <td class="ping"><span class="bars${ms >= 900 ? ' slow' : ms >= 500 ? ' medium' : ms >= 350 ? ' fair' : ''}" aria-hidden="true"><i></i><i></i><i></i><i></i></span>${ms} мс</td>
     <td class="actions"><div>
       <a class="connect btn" href="${esc(link(row))}" target="_blank" rel="noopener noreferrer nofollow" aria-label="Подключить прокси ${name}, ${key}">${icon('telegram')}Подключить</a>
       <button class="tool copy" title="Скопировать ссылку" aria-label="Скопировать ссылку на ${key}">${icon('copy')}${icon('check')}</button>
